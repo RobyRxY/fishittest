@@ -1,0 +1,125 @@
+-- Roblox Script for Auto Fishing in "Fish It" game
+-- GUI with toggleable tab, label "RobyBetasTest" beside it
+-- Menus: Instant Fish, Recovery Fishing, Blatant Fishing (coming soon)
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Assuming the game has remote events for fishing actions. You may need to adjust these based on the actual game remotes.
+-- For example, find the remote for casting rod, reeling, etc. via decompiler or explorer.
+local FishingRemote = ReplicatedStorage:FindFirstChild("FishingEvent") -- Replace with actual remote name if different
+
+-- GUI Library: Using a simple one, or you can use KRNL/Synapse UI. Here, we'll use a basic custom GUI for demonstration.
+-- For real use, integrate with a proper UI library like Rayfield or Kavo.
+
+-- Create ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui -- Use CoreGui for exploits
+ScreenGui.Name = "AutoFishGUI"
+
+-- Main Frame (Tab)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 200, 0, 300)
+MainFrame.Position = UDim2.new(0.5, -100, 0.5, -150)
+MainFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false -- Start hidden
+MainFrame.Parent = ScreenGui
+
+-- Toggle Button (to open/close tab)
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0, 100, 0, 30)
+ToggleButton.Position = UDim2.new(0, 10, 0, 10)
+ToggleButton.Text = "Open/Close Tab"
+ToggleButton.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+ToggleButton.Parent = ScreenGui
+
+-- Label beside toggle: "RobyBetasTest"
+local Label = Instance.new("TextLabel")
+Label.Size = UDim2.new(0, 150, 0, 30)
+Label.Position = UDim2.new(0, 120, 0, 10)
+Label.Text = "RobyBetasTest"
+Label.BackgroundTransparency = 1
+Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+Label.Parent = ScreenGui
+
+-- Toggle functionality
+local isOpen = false
+ToggleButton.MouseButton1Click:Connect(function()
+    isOpen = not isOpen
+    MainFrame.Visible = isOpen
+end)
+
+-- Menu Items inside MainFrame
+
+-- 1. Instant Fish Toggle
+local InstantFishToggle = Instance.new("TextButton")
+InstantFishToggle.Size = UDim2.new(1, -20, 0, 30)
+InstantFishToggle.Position = UDim2.new(0, 10, 0, 10)
+InstantFishToggle.Text = "Instant Fish: Off"
+InstantFishToggle.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+InstantFishToggle.Parent = MainFrame
+
+local instantFishEnabled = false
+InstantFishToggle.MouseButton1Click:Connect(function()
+    instantFishEnabled = not instantFishEnabled
+    InstantFishToggle.Text = "Instant Fish: " .. (instantFishEnabled and "On" or "Off")
+    if instantFishEnabled then
+        -- Disable animations by setting Humanoid state or animator
+        Humanoid:ChangeState(Enum.HumanoidStateType.Physics) -- Or disable animator tracks
+        -- Auto fish loop without animations
+        spawn(function()
+            while instantFishEnabled do
+                -- Simulate fishing: Cast, wait for bite, reel instantly
+                if FishingRemote then
+                    FishingRemote:FireServer("CastRod") -- Adjust args
+                    wait(0.1) -- Instant bite simulation
+                    FishingRemote:FireServer("ReelFish") -- Adjust
+                end
+                wait(0.5) -- Adjust delay to avoid detection
+            end
+        end)
+    end
+end)
+
+-- 2. Recovery Fishing Button
+local RecoveryButton = Instance.new("TextButton")
+RecoveryButton.Size = UDim2.new(1, -20, 0, 30)
+RecoveryButton.Position = UDim2.new(0, 10, 0, 50)
+RecoveryButton.Text = "Recovery Fishing"
+RecoveryButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+RecoveryButton.Parent = MainFrame
+
+RecoveryButton.MouseButton1Click:Connect(function()
+    -- Restart body parts / animations
+    Humanoid:ChangeState(Enum.HumanoidStateType.GettingUp) -- Reset state
+    -- Or reload character if needed
+    -- LocalPlayer:LoadCharacter() -- Caution: This respawns
+    -- Alternatively, re-enable animator
+end)
+
+-- 3. Blatant Fishing (Coming Soon)
+local BlatantLabel = Instance.new("TextLabel")
+BlatantLabel.Size = UDim2.new(1, -20, 0, 30)
+BlatantLabel.Position = UDim2.new(0, 10, 0, 90)
+BlatantLabel.Text = "Blatant Fishing"
+BlatantLabel.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+BlatantLabel.Parent = MainFrame
+
+local ComingSoonText = Instance.new("TextLabel")
+ComingSoonText.Size = UDim2.new(1, -20, 0, 20)
+ComingSoonText.Position = UDim2.new(0, 10, 0, 120)
+ComingSoonText.Text = "coming soon!"
+ComingSoonText.BackgroundTransparency = 1
+ComingSoonText.TextColor3 = Color3.fromRGB(255, 0, 0)
+ComingSoonText.Parent = MainFrame
+
+-- Notes:
+-- This is a basic template. You need to adjust the remote events based on the actual game.
+-- Use a Roblox executor like Synapse X or KRNL to run this script.
+-- For better GUI, use libraries like Kavo UI: loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+-- Replace the simple GUI with a proper one if needed.
+-- Anti-detection: Add random delays, checks for game state, etc.
